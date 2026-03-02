@@ -1,0 +1,91 @@
+# config.yaml
+# -----------------------------------------------------------------------------
+# Frontal polymerization (FEniCSx) configuration
+#
+# Conventions
+# - SI units unless noted.
+# - Temperatures are given in °C; code converts to K where needed.
+# - Derived quantities (DT, Dg0/DgP/DgC, Tmax, etc.) are computed in main.py.
+#
+# Notes
+# - Relative paths (mesh, output) are interpreted relative
+#   to the directory containing this config file.
+# - Mesh path should be given WITHOUT the ".msh" extension.
+# - output_dir specifies the directory where results are written.
+# - prefix is the filename stem used for all output files.
+# -----------------------------------------------------------------------------
+
+# Paths
+paths:
+  mesh: "meshes/3D_vf1.55%"        # 2D_vf5.85%, 3D_vf1.55%, ...
+  output_dir: "results/test3D/"    # /test2D/, /test3D/
+  prefix: "test"
+
+# Domain and discretization
+domain:
+  dim: 3            # [-] spatial dimension (1, 2, 3)
+  L_unit: 1.0e-6    # [m] mesh coordinate unit (1e-6 if mesh coords in µm)
+  periodic: true    # [-] transverse periodicity (used only for dim > 1)
+
+# Time stepping
+time:
+  dt: 5.0e-5        # [s] fixed time step
+  tend: 5.0         # [s] end time
+  dt_out: 1.0e-2    # [s] CSV/progress interval
+  dt_exp: 1.0e-2    # [s] XDMF export interval
+  t_trig: 5.0e-1    # [s] convection trigger duration
+
+# Initial conditions
+initial:
+  T0: 23.0          # [°C] initial temperature
+  a0: 0.00          # [-] initial degree of cure (as used in current model)
+
+# Trigger & stopping
+trigger:
+  Ttrig:  None      # [°C] trigger temperature; use None for Tmax
+  Ttol:   60.0      # [°C] stop when min(T) > T0 + Ttol
+
+# Chemistry / catalyst setup
+chemistry:
+  loading: 10_000.0 # [-] nominal monomer loading (e.g. 10_000.0 means 10,000:1)
+
+  kinetics:
+    # type: "pola" # power law model
+    # If type == "pola" (example fields; uncomment and fill)
+    # A0: 1.79e12    # [1/s]
+    # A1: 0.93       # [-]
+    # Er0: 7.4e04    # [J/mol]
+    # Er1: 0.0       # [-]
+
+    type: "intrp"  # interpolate tabulated values
+    table: # Columns: [GC2 conc (mol/L), A (1/s), Er (J/mol)]
+      - [7.4100e-05, 2.35e+08, 7.4e+04]
+      - [1.4820e-04, 4.60e+08, 7.4e+04]
+      - [3.7050e-04, 1.12e+09, 7.4e+04]
+      - [7.4100e-04, 2.23e+09, 7.4e+04]
+      - [1.4820e-03, 4.39e+09, 7.4e+04]
+      - [2.9640e-03, 8.61e+09, 7.4e+04]
+      - [7.4100e-03, 1.99e+10, 7.4e+04]
+      - [1.4820e-02, 3.58e+10, 7.4e+04]
+      - [2.9640e-02, 6.04e+10, 7.4e+04]
+      - [7.4100e-02, 1.09e+11, 7.4e+04]
+
+# Material parameters
+material:
+  Hr: 3.815e5       # [J/kg] enthalpy of reaction
+  R: 8.314          # [J/mol-K] gas constant
+  kappa: 0.15       # [W/m-K] thermal conductivity
+  rho: 980.0        # [kg/m^3] density
+  Cp: 1_600.0       # [J/kg-K] specific heat
+  hc: 5.0e4         # [W/m^2-K] convection coefficient (for thermal trigger)
+
+  Le: 100.0         # [-] Lewis number in liquid resin
+  LeP: 10_000.0     # [-] Lewis number in particles
+  LeC: 100_000.0    # [-] Lewis number in cured medium
+  Ta: 90.0          # [°C] particle activation temperature
+  Ddec: 8.0         # [-] mass diffusivity power decay with degree of cure
+
+# Runtime / output
+run:
+  export: true      # write XDMF+h5
+  log: true
